@@ -1,0 +1,360 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "YOLO26n 即時偵測 · 控制流圖",
+    "output": "yolo-control.html",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "spine",
+        "label": "每幀主幹",
+        "focus": [
+          "s_boot",
+          "f_read",
+          "f_infer",
+          "d_out",
+          "d_key"
+        ],
+        "note": "啟動後每幀：L26 讀取 → L31 轉色 → L34 推論 → L37/40-51 繪製 → L54 顯示 → L57 讀鍵。"
+      },
+      {
+        "id": "exits",
+        "label": "三條終止路徑",
+        "focus": [
+          "t_nocam",
+          "t_break",
+          "t_qbreak",
+          "t_free"
+        ],
+        "note": "L14-15 return 會跳過 L61-62；兩個 break 都會匯到釋放。"
+      },
+      {
+        "id": "loop",
+        "label": "迴圈與退出條件",
+        "focus": [
+          "d_key",
+          "f_read",
+          "t_qbreak"
+        ],
+        "note": "L23 while True 無條件迴圈；未按下 q 回到 L26，按下則 break。"
+      },
+      {
+        "id": "offline",
+        "label": "離線匯出餵給 L8",
+        "focus": [
+          "x_pt",
+          "x_export",
+          "s_boot"
+        ],
+        "note": "convertonnx.py 一次性把 .pt 匯成 .onnx，供 main.py L8 載入。"
+      }
+    ],
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": {
+          "label": "輸出與顯示"
+        },
+        "backend": {
+          "label": "程式邏輯"
+        },
+        "security": {
+          "label": "分支判斷"
+        },
+        "external": {
+          "label": "外部資源 / 終止"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "offline",
+      "label": "離線匯出 convertonnx.py"
+    },
+    {
+      "id": "run",
+      "label": "執行期主幹 main.py"
+    },
+    {
+      "id": "stop",
+      "label": "終止路徑",
+      "variant": "exception"
+    }
+  ],
+  "phases": [
+    {
+      "id": "p_gate",
+      "label": "擷取與判斷",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "p_infer",
+      "label": "推論",
+      "fromCol": 2,
+      "toCol": 2,
+      "variant": "emphasis"
+    },
+    {
+      "id": "p_show",
+      "label": "繪製與按鍵",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "dashed"
+    }
+  ],
+  "groups": [
+    {
+      "id": "g_term",
+      "label": "終止與釋放",
+      "lane": "stop",
+      "fromCol": 0,
+      "toCol": 4,
+      "variant": "dashed"
+    }
+  ],
+  "mainPath": [
+    "s_boot",
+    "f_read",
+    "f_infer",
+    "d_out",
+    "d_key"
+  ],
+  "semanticChecks": {
+    "allowedRoots": [
+      "s_boot",
+      "x_pt"
+    ],
+    "allowedTerminals": [
+      "t_nocam",
+      "t_free"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "s_boot",
+      "lane": "run",
+      "col": 0,
+      "type": "backend",
+      "label": "進入與啟動",
+      "sublabel": "L1-23 · L65-66",
+      "tag": "含 isOpened 檢查",
+      "width": 150
+    },
+    {
+      "id": "f_read",
+      "lane": "run",
+      "col": 1,
+      "type": "backend",
+      "label": "讀影格",
+      "sublabel": "L26-27",
+      "width": 130
+    },
+    {
+      "id": "f_infer",
+      "lane": "run",
+      "col": 2,
+      "type": "backend",
+      "label": "轉色 + 推論",
+      "sublabel": "L31-34 conf=0.25",
+      "width": 150
+    },
+    {
+      "id": "d_out",
+      "lane": "run",
+      "col": 3,
+      "type": "frontend",
+      "label": "繪框·回转·疊字·顯示",
+      "sublabel": "L37-54",
+      "width": 165
+    },
+    {
+      "id": "d_key",
+      "lane": "run",
+      "col": 4,
+      "type": "security",
+      "label": "waitKey == q?",
+      "sublabel": "L57",
+      "width": 135
+    },
+    {
+      "id": "t_nocam",
+      "lane": "stop",
+      "col": 0,
+      "type": "external",
+      "label": "印錯誤 + return",
+      "sublabel": "L14-15",
+      "tag": "跳過釋放",
+      "width": 150
+    },
+    {
+      "id": "t_break",
+      "lane": "stop",
+      "col": 1,
+      "type": "external",
+      "label": "break 讀取失敗",
+      "sublabel": "L28",
+      "width": 130
+    },
+    {
+      "id": "t_free",
+      "lane": "stop",
+      "col": 3,
+      "type": "backend",
+      "label": "釋放資源",
+      "sublabel": "L61-62",
+      "width": 165
+    },
+    {
+      "id": "t_qbreak",
+      "lane": "stop",
+      "col": 4,
+      "type": "external",
+      "label": "break 按 q",
+      "sublabel": "L58",
+      "width": 135
+    },
+    {
+      "id": "x_pt",
+      "lane": "offline",
+      "col": 0,
+      "type": "external",
+      "label": "yolo26n.pt",
+      "sublabel": "conv L4",
+      "width": 150
+    },
+    {
+      "id": "x_export",
+      "lane": "offline",
+      "col": 1,
+      "type": "backend",
+      "label": "匯出 ONNX",
+      "sublabel": "conv L5 half=True",
+      "tag": "一次性",
+      "width": 130
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-boot-read",
+      "from": "s_boot",
+      "to": "f_read",
+      "label": "L23→L26",
+      "variant": "emphasis",
+      "role": "main"
+    },
+    {
+      "id": "e-read-infer",
+      "from": "f_read",
+      "to": "f_infer",
+      "label": "ret 真",
+      "variant": "emphasis",
+      "role": "main"
+    },
+    {
+      "id": "e-infer-out",
+      "from": "f_infer",
+      "to": "d_out",
+      "label": "results",
+      "variant": "default"
+    },
+    {
+      "id": "e-out-key",
+      "from": "d_out",
+      "to": "d_key",
+      "label": "annotated",
+      "variant": "default"
+    },
+    {
+      "id": "e-key-next",
+      "from": "d_key",
+      "to": "f_read",
+      "label": "否 · 下一幀",
+      "variant": "dashed",
+      "role": "return"
+    },
+    {
+      "id": "e-key-break",
+      "from": "d_key",
+      "to": "t_qbreak",
+      "label": "是",
+      "variant": "security",
+      "role": "branch"
+    },
+    {
+      "id": "e-boot-nocam",
+      "from": "s_boot",
+      "to": "t_nocam",
+      "label": "isOpened 假",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "e-read-tbreak",
+      "from": "f_read",
+      "to": "t_break",
+      "label": "ret 假",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "e-tbreak-free",
+      "from": "t_break",
+      "to": "t_free",
+      "variant": "default"
+    },
+    {
+      "id": "e-qbreak-free",
+      "from": "t_qbreak",
+      "to": "t_free",
+      "variant": "default",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "e-x-pt-export",
+      "from": "x_pt",
+      "to": "x_export",
+      "variant": "default"
+    },
+    {
+      "id": "e-x-export-boot",
+      "from": "x_export",
+      "to": "s_boot",
+      "label": "產物供 L8 載入",
+      "variant": "dashed",
+      "role": "async"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "行號記法",
+      "items": [
+        "L<n> = main.py 行號；conv L<n> = convertonnx.py 行號",
+        "每個框的 sublabel 都帶行號，可逐行對照原始檔",
+        "框被合併時 sublabel 列出全部行號，未省略任何敘述"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "三條終止路徑的真實差異",
+      "items": [
+        "L13 isOpened 假 → L14 印訊息 → L15 return：L61-62 的釋放不會執行",
+        "L27 ret 假 → L28 break → 匯入 L61-62",
+        "L57 按 q → L58 break → 匯入 L61-62"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "迴圈條件",
+      "items": [
+        "L23 while True 無條件迴圈，只有兩個 break 能離開",
+        "L57 waitKey(1) 讀鍵，未按下 q 回到 L26 讀下一幀",
+        "L40-42 的 FPS 取相鄰兩幀時間差，分母加 1e-9 防除零"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# 交付收據以 SHA-256 釘住檔案內容：強制 LF，避免 clone 後因行尾轉換導致雜湊漂移
+*.json text eol=lf
+*.html text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.c text eol=lf

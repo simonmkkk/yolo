@@ -1,0 +1,368 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "YOLO26n 即時偵測 · 元件與產物圖",
+    "output": "yolo-components.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      980,
+      460
+    ],
+    "repository": {
+      "url": "https://github.com/simonmkkk/yolo.git",
+      "revision": "28f1171c55e6fdd6d749f1b3c3041c4cff0dc04c"
+    },
+    "views": [
+      {
+        "id": "frame-path",
+        "label": "每幀資料路徑",
+        "focus": [
+          "webcam",
+          "capture",
+          "predict",
+          "draw",
+          "overlay",
+          "window"
+        ],
+        "note": "L26 讀影格 → L31 轉色 → L34 推論 → L37 繪框 → L48-51 疊字 → L54 顯示。"
+      },
+      {
+        "id": "artifact-lineage",
+        "label": "模型產物血緣",
+        "focus": [
+          "pt",
+          "export",
+          "model",
+          "predict"
+        ],
+        "note": "convertonnx.py 由 .pt 產出 .onnx；main.py L8 只吃 .onnx。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "pt",
+      "type": "external",
+      "label": "yolo26n.pt",
+      "sublabel": "convertonnx.py L4",
+      "pos": [
+        40,
+        60
+      ],
+      "size": [
+        150,
+        68
+      ],
+      "sources": [
+        {
+          "path": "convertonnx.py",
+          "line": 4,
+          "label": "YOLO(.pt)"
+        }
+      ]
+    },
+    {
+      "id": "export",
+      "type": "backend",
+      "label": "convertonnx.py",
+      "sublabel": "L5 export(onnx, half)",
+      "tag": "一次性",
+      "pos": [
+        270,
+        60
+      ],
+      "size": [
+        160,
+        68
+      ],
+      "sources": [
+        {
+          "path": "convertonnx.py",
+          "line": 1,
+          "label": "import YOLO"
+        },
+        {
+          "path": "convertonnx.py",
+          "line": 5,
+          "label": "export"
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "type": "database",
+      "label": "yolo26n.onnx",
+      "sublabel": "5,024,433 bytes",
+      "pos": [
+        520,
+        60
+      ],
+      "size": [
+        160,
+        68
+      ],
+      "sources": [
+        {
+          "path": "convertonnx.py",
+          "line": 5,
+          "label": "產物"
+        }
+      ]
+    },
+    {
+      "id": "webcam",
+      "type": "external",
+      "label": "Webcam",
+      "sublabel": "L11 VideoCapture(0)",
+      "pos": [
+        40,
+        210
+      ],
+      "size": [
+        150,
+        68
+      ],
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 11,
+          "label": "開啟相機"
+        },
+        {
+          "path": "main.py",
+          "line": 26,
+          "label": "cap.read()"
+        }
+      ]
+    },
+    {
+      "id": "capture",
+      "type": "backend",
+      "label": "影格前處理",
+      "sublabel": "L31 BGR → RGB",
+      "pos": [
+        270,
+        210
+      ],
+      "size": [
+        150,
+        68
+      ],
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 31,
+          "label": "cvtColor"
+        }
+      ]
+    },
+    {
+      "id": "predict",
+      "type": "backend",
+      "label": "Ultralytics 推論",
+      "sublabel": "L34 predict(conf=0.25)",
+      "pos": [
+        520,
+        210
+      ],
+      "size": [
+        160,
+        68
+      ],
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 8,
+          "label": "YOLO(.onnx)"
+        },
+        {
+          "path": "main.py",
+          "line": 34,
+          "label": "predict"
+        }
+      ]
+    },
+    {
+      "id": "draw",
+      "type": "backend",
+      "label": "繪框 + 色彩回转",
+      "sublabel": "L37 plot → RGB→BGR",
+      "pos": [
+        760,
+        210
+      ],
+      "size": [
+        160,
+        68
+      ],
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 37,
+          "label": "plot + cvtColor"
+        }
+      ]
+    },
+    {
+      "id": "overlay",
+      "type": "frontend",
+      "label": "疊字 FPS/Objects",
+      "sublabel": "L41 · L45 · L48-51",
+      "pos": [
+        520,
+        360
+      ],
+      "size": [
+        160,
+        68
+      ],
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 41,
+          "label": "fps 計算"
+        },
+        {
+          "path": "main.py",
+          "line": 45,
+          "label": "num_boxes"
+        },
+        {
+          "path": "main.py",
+          "line": 48,
+          "label": "putText"
+        }
+      ]
+    },
+    {
+      "id": "window",
+      "type": "frontend",
+      "label": "顯示與按鍵",
+      "sublabel": "L54 imshow · L57 waitKey",
+      "pos": [
+        760,
+        360
+      ],
+      "size": [
+        150,
+        68
+      ],
+      "sources": [
+        {
+          "path": "main.py",
+          "line": 54,
+          "label": "imshow"
+        },
+        {
+          "path": "main.py",
+          "line": 57,
+          "label": "waitKey == q"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "main.py 進程",
+      "wraps": [
+        "capture",
+        "predict",
+        "draw",
+        "overlay",
+        "window"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "pt-to-export",
+      "from": "pt",
+      "to": "export",
+      "label": "預訓練權重"
+    },
+    {
+      "id": "export-to-model",
+      "from": "export",
+      "to": "model",
+      "label": "export(half=True)",
+      "variant": "dashed"
+    },
+    {
+      "id": "model-to-predict",
+      "from": "model",
+      "to": "predict",
+      "label": "L8 模型來源",
+      "variant": "dashed",
+      "labelDy": 24,
+      "labelDx": 42
+    },
+    {
+      "id": "webcam-to-capture",
+      "from": "webcam",
+      "to": "capture",
+      "label": "BGR 影格",
+      "variant": "emphasis"
+    },
+    {
+      "id": "capture-to-predict",
+      "from": "capture",
+      "to": "predict",
+      "label": "RGB ndarray",
+      "variant": "emphasis"
+    },
+    {
+      "id": "predict-to-draw",
+      "from": "predict",
+      "to": "draw",
+      "label": "results[0]",
+      "variant": "emphasis"
+    },
+    {
+      "id": "draw-to-overlay",
+      "from": "draw",
+      "to": "overlay",
+      "label": "annotated",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "overlay-to-window",
+      "from": "overlay",
+      "to": "window",
+      "label": "疊字後影格",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "本圖只畫 code 背書的東西",
+      "items": [
+        "每個框的 sublabel 直接寫行號；SRC 標章指向該 commit 的該行",
+        "不再宣稱 ONNX Runtime / execution provider：main.py 沒有這些字樣",
+        "L37 一行同時做 plot() 與 RGB→BGR，因此獨立成框"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "資料依賴（全部可在 code 內追蹤）",
+      "items": [
+        "L26 frame → L31 frame_rgb → L34 results → L37 annotated → L48-51 疊字 → L54 imshow",
+        "L8 的 YOLO(\"yolo26n.onnx\") 是模型來源；.onnx 由 convertonnx.py L5 產出",
+        "L23 while True 讓 L54/L57 之後回到 L26，構成每幀迴圈"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "控制流不在這張圖",
+      "items": [
+        "四個分支（L13 isOpened、L27 ret、L57 q、L61-62 釋放）與 L23 迴圈由 yolo-control.workflow.json 完整覆蓋",
+        "兩張圖合起來覆蓋 ast 抓出的全部 34 條敘述，見 coverage 收據",
+        "本圖不含任何推斷性元件：沒有 ONNX Runtime、沒有 execution provider、沒有 GPU 宣稱"
+      ]
+    }
+  ]
+}
